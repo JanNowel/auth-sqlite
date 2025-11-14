@@ -9,19 +9,23 @@ import {
   SafeAreaView,
   KeyboardAvoidingView,
   Platform,
+  Image,
+  Alert,
 } from "react-native";
+import * as ImagePicker from "expo-image-picker";
 import { getMessages, sendMessage, markMessagesAsRead } from "./database";
 
 const ChatScreen = ({ currentUser, selectedUser, onBack }) => {
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState("");
+  const [myAvatar, setMyAvatar] = useState(null);
+  const [theirAvatar, setTheirAvatar] = useState(null);
   const flatListRef = useRef(null);
 
   useEffect(() => {
     loadMessages();
     markAsRead();
 
-    // Refresh messages every 2 seconds
     const interval = setInterval(loadMessages, 2000);
     return () => clearInterval(interval);
   }, []);
@@ -46,7 +50,6 @@ const ChatScreen = ({ currentUser, selectedUser, onBack }) => {
       if (result.success) {
         setNewMessage("");
         await loadMessages();
-        // Scroll to bottom after sending
         setTimeout(() => {
           flatListRef.current?.scrollToEnd({ animated: true });
         }, 100);
@@ -54,16 +57,58 @@ const ChatScreen = ({ currentUser, selectedUser, onBack }) => {
     }
   };
 
-  const renderMessage = ({ item }) => {
+  // Pick avatar for current user or selected user
+  const pickImage = async (setAvatar) => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== "granted") {
+      Alert.alert("Permission required", "Please allow gallery access!");
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+
+    if (!result.canceled) {
+      setAvatar(result.assets[0].uri);
+    }
+  };
+
+  // 🎨 Render messages with avatar beside each bubble
+  const renderMessage = ({ item, index }) => {
     const isMyMessage = item.sender_id === currentUser.id;
+    const showAvatar =
+      index === messages.length - 1 ||
+      messages[index + 1].sender_id !== item.sender_id;
 
     return (
       <View
         style={[
-          styles.messageContainer,
-          isMyMessage ? styles.myMessage : styles.theirMessage,
+          styles.messageRow,
+          isMyMessage ? styles.myRow : styles.theirRow,
         ]}
       >
+        {/* Their avatar (left side) */}
+        {!isMyMessage && showAvatar ? (
+          <TouchableOpacity onPress={() => pickImage(setTheirAvatar)}>
+            {theirAvatar ? (
+              <Image source={{ uri: theirAvatar }} style={styles.avatarBubble} />
+            ) : (
+              <View style={[styles.avatarBubble, styles.avatarPlaceholder]}>
+                <Text style={styles.avatarLetter}>
+                  {selectedUser.username.charAt(0).toUpperCase()}
+                </Text>
+              </View>
+            )}
+          </TouchableOpacity>
+        ) : (
+          !isMyMessage && <View style={styles.avatarSpace} />
+        )}
+
+        {/* Message bubble */}
         <View
           style={[
             styles.messageBubble,
@@ -90,6 +135,23 @@ const ChatScreen = ({ currentUser, selectedUser, onBack }) => {
             })}
           </Text>
         </View>
+
+        {/* My avatar (right side) */}
+        {isMyMessage && showAvatar ? (
+          <TouchableOpacity onPress={() => pickImage(setMyAvatar)}>
+            {myAvatar ? (
+              <Image source={{ uri: myAvatar }} style={styles.avatarBubble} />
+            ) : (
+              <View style={[styles.avatarBubble, styles.avatarPlaceholder]}>
+                <Text style={styles.avatarLetter}>
+                  {currentUser.username.charAt(0).toUpperCase()}
+                </Text>
+              </View>
+            )}
+          </TouchableOpacity>
+        ) : (
+          isMyMessage && <View style={styles.avatarSpace} />
+        )}
       </View>
     );
   };
@@ -106,15 +168,23 @@ const ChatScreen = ({ currentUser, selectedUser, onBack }) => {
           <TouchableOpacity onPress={onBack} style={styles.backButton}>
             <Text style={styles.backText}>‹</Text>
           </TouchableOpacity>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
-              {selectedUser.username.charAt(0).toUpperCase()}
-            </Text>
-          </View>
+
+          <TouchableOpacity onPress={() => pickImage(setTheirAvatar)}>
+            {theirAvatar ? (
+              <Image source={{ uri: theirAvatar }} style={styles.headerAvatar} />
+            ) : (
+              <View style={[styles.headerAvatar, styles.avatarPlaceholder]}>
+                <Text style={styles.avatarLetter}>
+                  {selectedUser.username.charAt(0).toUpperCase()}
+                </Text>
+              </View>
+            )}
+          </TouchableOpacity>
+
           <Text style={styles.headerTitle}>{selectedUser.username}</Text>
         </View>
 
-        {/* Messages List */}
+        {/* Messages */}
         <FlatList
           ref={flatListRef}
           data={messages}
@@ -133,7 +203,7 @@ const ChatScreen = ({ currentUser, selectedUser, onBack }) => {
           }
         />
 
-        {/* Input Area */}
+        {/* Input */}
         <View style={styles.inputContainer}>
           <TextInput
             style={styles.input}
@@ -160,10 +230,7 @@ const ChatScreen = ({ currentUser, selectedUser, onBack }) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#f5f5f5",
-  },
+  container: { flex: 1, backgroundColor: "#f5f5f5" },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -172,91 +239,66 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#e0e0e0",
   },
-  backButton: {
-    marginRight: 10,
-  },
-  backText: {
-    fontSize: 32,
-    color: "#007AFF",
-    fontWeight: "600",
-  },
-  avatar: {
+  backButton: { marginRight: 10 },
+  backText: { fontSize: 32, color: "#007AFF", fontWeight: "600" },
+  headerAvatar: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#007AFF",
-    alignItems: "center",
-    justifyContent: "center",
     marginRight: 10,
   },
-  avatarText: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "bold",
+  avatarPlaceholder: {
+    backgroundColor: "#007AFF",
+    justifyContent: "center",
+    alignItems: "center",
   },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    flex: 1,
+  avatarLetter: { color: "#fff", fontSize: 18, fontWeight: "bold" },
+  headerTitle: { fontSize: 18, fontWeight: "600", flex: 1 },
+
+  messagesContainer: { padding: 10, flexGrow: 1 },
+  messageRow: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    marginVertical: 5,
   },
-  messagesContainer: {
-    padding: 15,
-    flexGrow: 1,
+  myRow: { alignSelf: "flex-end" },
+  theirRow: { alignSelf: "flex-start" },
+  avatarBubble: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
   },
-  messageContainer: {
-    marginBottom: 15,
-    maxWidth: "80%",
-  },
-  myMessage: {
-    alignSelf: "flex-end",
-  },
-  theirMessage: {
-    alignSelf: "flex-start",
-  },
+  avatarSpace: { width: 36, height: 36 },
   messageBubble: {
-    padding: 12,
-    borderRadius: 15,
+    padding: 10,
+    borderRadius: 16,
+    maxWidth: "75%",
   },
   myBubble: {
     backgroundColor: "#007AFF",
+    marginLeft: 8,
     borderBottomRightRadius: 5,
   },
   theirBubble: {
     backgroundColor: "#fff",
+    marginRight: 8,
     borderBottomLeftRadius: 5,
   },
-  messageText: {
-    fontSize: 16,
-    lineHeight: 20,
-  },
-  myText: {
-    color: "#fff",
-  },
-  theirText: {
-    color: "#333",
-  },
-  timeText: {
-    fontSize: 11,
-    marginTop: 5,
-  },
-  myTimeText: {
-    color: "rgba(255, 255, 255, 0.7)",
-    textAlign: "right",
-  },
-  theirTimeText: {
-    color: "#999",
-  },
+  messageText: { fontSize: 16 },
+  myText: { color: "#fff" },
+  theirText: { color: "#333" },
+  timeText: { fontSize: 10, marginTop: 4 },
+  myTimeText: { color: "rgba(255,255,255,0.7)", textAlign: "right" },
+  theirTimeText: { color: "#999" },
+
   emptyContainer: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
     paddingTop: 100,
   },
-  emptyText: {
-    fontSize: 16,
-    color: "#999",
-    textAlign: "center",
-  },
+  emptyText: { fontSize: 16, color: "#999" },
+
   inputContainer: {
     flexDirection: "row",
     padding: 10,
@@ -283,14 +325,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 10,
   },
-  sendButtonDisabled: {
-    backgroundColor: "#ccc",
-  },
-  sendButtonText: {
-    color: "#fff",
-    fontWeight: "600",
-    fontSize: 16,
-  },
+  sendButtonDisabled: { backgroundColor: "#ccc" },
+  sendButtonText: { color: "#fff", fontWeight: "600", fontSize: 16 },
 });
 
 export default ChatScreen;
