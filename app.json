@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Baculpo",
-    "slug": "auth-sqlite",
+    "name": "Baculpo_J",
+    "slug": "Baculpo_J",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/pic.png",
@@ -29,7 +29,7 @@
     },
     "extra": {
       "eas": {
-        "projectId": "0f25ca63-c742-4f9b-ad13-2241226274d7"
+        "projectId": "537de450-8764-402b-9050-708066a47a49"
       }
     },
     "owner": "bruzki"
