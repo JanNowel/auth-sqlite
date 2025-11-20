@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "auth-sqlite",
+    "name": "Baculpo",
     "slug": "auth-sqlite",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/pic.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/splash-icon.png",
+      "image": "./assets/pic.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
@@ -18,14 +18,20 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
+        "foregroundImage": "./assets/pic.png",
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
       "package": "com.jhonnoel.finalproject"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
-    }
+      "favicon": "./assets/pic.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "0f25ca63-c742-4f9b-ad13-2241226274d7"
+      }
+    },
+    "owner": "bruzki"
   }
 }

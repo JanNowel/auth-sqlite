@@ -7,6 +7,7 @@ import RegisterScreen from "./RegisterScreen";
 import HomeScreen from "./HomeScreen";
 import ChatListScreen from "./ChatListScreen";
 import ChatScreen from "./ChatScreen";
+import AboutScreen from "./AboutScreen"; // ⬅️ ADDED
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -66,6 +67,11 @@ export default function App() {
     ]);
   };
 
+  // ⬅️ NEW: Go to About Me Screen
+  const handleOpenAbout = () => {
+    setCurrentScreen("about");
+  };
+
   const handleOpenChat = () => {
     setCurrentScreen("chatList");
   };
@@ -93,7 +99,9 @@ export default function App() {
     );
   }
 
+  // ⬅️ USER IS LOGGED IN
   if (currentUser) {
+    // Chat Screen
     if (currentScreen === "chat" && selectedChatUser) {
       return (
         <>
@@ -107,6 +115,7 @@ export default function App() {
       );
     }
 
+    // Chat List
     if (currentScreen === "chatList") {
       return (
         <>
@@ -120,18 +129,34 @@ export default function App() {
       );
     }
 
+    // ⬅️ **About Me Screen**
+    if (currentScreen === "about") {
+      return (
+        <>
+          <AboutScreen
+            user={currentUser}
+            onBack={handleBackToHome}
+          />
+          <StatusBar style="auto" />
+        </>
+      );
+    }
+
+    // Home Screen
     return (
       <>
         <HomeScreen
           user={currentUser}
           onLogout={handleLogout}
           onOpenChat={handleOpenChat}
+          onOpenAbout={handleOpenAbout} // ⬅️ PASSED NEW PROP
         />
         <StatusBar style="auto" />
       </>
     );
   }
 
+  // LOGIN / REGISTER
   return (
     <>
       {currentScreen === "login" ? (

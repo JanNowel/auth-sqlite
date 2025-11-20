@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Image,
 } from "react-native";
 
 const LoginScreen = ({ onLogin, onNavigateToRegister }) => {
@@ -39,6 +40,13 @@ const LoginScreen = ({ onLogin, onNavigateToRegister }) => {
     >
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.formContainer}>
+
+          {/* STATIC PROFILE IMAGE FROM ASSETS */}
+          <Image
+            source={require("./assets/logos.jpg")}
+            style={styles.profileImage}
+          />
+
           <Text style={styles.title}>Login</Text>
 
           <TextInput
@@ -73,8 +81,11 @@ const LoginScreen = ({ onLogin, onNavigateToRegister }) => {
             style={styles.linkButton}
             onPress={onNavigateToRegister}
           >
-            <Text style={styles.linkText}>Don't have an account? Register</Text>
+            <Text style={styles.linkText}>
+              Don't have an account? Register
+            </Text>
           </TouchableOpacity>
+
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -82,64 +93,64 @@ const LoginScreen = ({ onLogin, onNavigateToRegister }) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#f5f5f5",
-  },
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: "center",
-  },
+  container: { flex: 1, backgroundColor: "#f5f5f5" },
+  scrollContent: { flexGrow: 1, justifyContent: "center" },
   formContainer: {
     padding: 20,
     backgroundColor: "#fff",
     margin: 20,
     borderRadius: 10,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    alignItems: "center",
+    elevation: 5,
   },
+
+  profileImage: {
+    width: 130,
+    height: 130,
+    borderRadius: 65,
+    marginBottom: 20,
+    borderWidth: 3,
+    borderColor: "#007AFF",
+  },
+
   title: {
     fontSize: 28,
     fontWeight: "bold",
-    marginBottom: 30,
-    textAlign: "center",
+    marginBottom: 20,
     color: "#333",
   },
+
   input: {
     borderWidth: 1,
     borderColor: "#ddd",
     padding: 15,
     marginBottom: 15,
     borderRadius: 8,
-    fontSize: 16,
+    width: "100%",
     backgroundColor: "#fafafa",
   },
+
   button: {
     backgroundColor: "#007AFF",
     padding: 15,
     borderRadius: 8,
     alignItems: "center",
     marginTop: 10,
+    width: "100%",
   },
+
   buttonDisabled: {
     backgroundColor: "#ccc",
   },
+
   buttonText: {
     color: "#fff",
     fontSize: 16,
     fontWeight: "600",
   },
-  linkButton: {
-    marginTop: 20,
-    alignItems: "center",
-  },
-  linkText: {
-    color: "#007AFF",
-    fontSize: 14,
-  },
+
+  linkButton: { marginTop: 20 },
+  linkText: { color: "#007AFF" },
 });
 
 export default LoginScreen;

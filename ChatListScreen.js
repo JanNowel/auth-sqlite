@@ -7,6 +7,7 @@ import {
   StyleSheet,
   SafeAreaView,
   RefreshControl,
+  Image,
 } from "react-native";
 import { getChatUsers, getUnreadCount } from "./database";
 
@@ -42,15 +43,26 @@ const ChatListScreen = ({ currentUser, onSelectUser, onBack }) => {
       style={styles.userCard}
       onPress={() => onSelectUser(item)}
     >
-      <View style={styles.avatar}>
-        <Text style={styles.avatarText}>
-          {item.username.charAt(0).toUpperCase()}
-        </Text>
-      </View>
+      {/* Avatar */}
+      {item.profile_image ? (
+        <Image
+          source={{ uri: item.profile_image }}
+          style={styles.avatarImg}
+        />
+      ) : (
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>
+            {item.username.charAt(0).toUpperCase()}
+          </Text>
+        </View>
+      )}
+
+      {/* User Info */}
       <View style={styles.userInfo}>
         <Text style={styles.username}>{item.username}</Text>
         <Text style={styles.email}>{item.email}</Text>
       </View>
+
       <Text style={styles.arrow}>›</Text>
     </TouchableOpacity>
   );
@@ -62,6 +74,7 @@ const ChatListScreen = ({ currentUser, onSelectUser, onBack }) => {
           <Text style={styles.backText}>‹ Back</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Chats</Text>
+
         {unreadCount > 0 && (
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{unreadCount}</Text>
@@ -88,10 +101,8 @@ const ChatListScreen = ({ currentUser, onSelectUser, onBack }) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#f5f5f5",
-  },
+  container: { flex: 1, backgroundColor: "#f5f5f5" },
+
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -100,19 +111,11 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#e0e0e0",
   },
-  backButton: {
-    marginRight: 10,
-  },
-  backText: {
-    fontSize: 24,
-    color: "#007AFF",
-    fontWeight: "600",
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-    flex: 1,
-  },
+
+  backButton: { marginRight: 10 },
+  backText: { fontSize: 24, color: "#007AFF", fontWeight: "600" },
+  headerTitle: { fontSize: 20, fontWeight: "bold", flex: 1 },
+
   badge: {
     backgroundColor: "#FF3B30",
     borderRadius: 12,
@@ -121,14 +124,10 @@ const styles = StyleSheet.create({
     minWidth: 24,
     alignItems: "center",
   },
-  badgeText: {
-    color: "#fff",
-    fontSize: 12,
-    fontWeight: "bold",
-  },
-  listContent: {
-    padding: 10,
-  },
+  badgeText: { color: "#fff", fontSize: 12, fontWeight: "bold" },
+
+  listContent: { padding: 10 },
+
   userCard: {
     flexDirection: "row",
     alignItems: "center",
@@ -136,12 +135,16 @@ const styles = StyleSheet.create({
     padding: 15,
     marginBottom: 10,
     borderRadius: 10,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
     elevation: 2,
   },
+
+  avatarImg: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    marginRight: 15,
+  },
+
   avatar: {
     width: 50,
     height: 50,
@@ -151,38 +154,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginRight: 15,
   },
-  avatarText: {
-    color: "#fff",
-    fontSize: 20,
-    fontWeight: "bold",
-  },
-  userInfo: {
-    flex: 1,
-  },
-  username: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#333",
-    marginBottom: 4,
-  },
-  email: {
-    fontSize: 14,
-    color: "#666",
-  },
-  arrow: {
-    fontSize: 24,
-    color: "#ccc",
-  },
-  emptyContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingTop: 50,
-  },
-  emptyText: {
-    fontSize: 16,
-    color: "#999",
-  },
+  avatarText: { color: "#fff", fontSize: 20, fontWeight: "bold" },
+
+  userInfo: { flex: 1 },
+  username: { fontSize: 16, fontWeight: "600", color: "#333" },
+  email: { fontSize: 14, color: "#666" },
+
+  arrow: { fontSize: 24, color: "#ccc" },
+
+  emptyContainer: { alignItems: "center", paddingTop: 50 },
+  emptyText: { fontSize: 16, color: "#999" },
 });
 
 export default ChatListScreen;

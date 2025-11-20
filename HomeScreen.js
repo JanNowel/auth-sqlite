@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -6,40 +6,74 @@ import {
   StyleSheet,
   SafeAreaView,
   StatusBar,
+  Image,
+  Alert,
 } from "react-native";
+import * as ImagePicker from "expo-image-picker";
+import { updateProfileImage } from "./database";
 
-const HomeScreen = ({ user, onLogout, onOpenChat }) => {
+const HomeScreen = ({ user, onLogout, onOpenChat, onOpenAbout }) => {
+  const [profileImage, setProfileImage] = useState(user.profile_image);
+
+  const pickImage = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== "granted") {
+      Alert.alert("Permission Denied", "Please allow photo access.");
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 1,
+    });
+
+    if (!result.canceled) {
+      const uri = result.assets[0].uri;
+
+      await updateProfileImage(user.id, uri);
+      setProfileImage(uri);
+      user.profile_image = uri;
+      Alert.alert("Success", "Profile photo updated!");
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#F9FAFB" />
-      <View style={styles.content}>
-        <View style={styles.header}>
-          <Text style={styles.welcomeText}>Welcome back 👋</Text>
-          <Text style={styles.usernameText}>{user.username}</Text>
-        </View>
 
-        <View style={styles.card}>
-          <Text style={styles.sectionTitle}>User Details</Text>
-          <View style={styles.infoRow}>
-            <Text style={styles.label}>Username</Text>
-            <Text style={styles.value}>{user.username}</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Text style={styles.label}>Email</Text>
-            <Text style={styles.value}>{user.email}</Text>
-          </View>
-          <View style={styles.infoRowLast}>
-            <Text style={styles.label}>User ID</Text>
-            <Text style={styles.value}>{user.id}</Text>
-          </View>
-        </View>
-
-        <TouchableOpacity style={styles.chatButton} onPress={onOpenChat}>
-          <Text style={styles.chatButtonText}>💬 Open Chat</Text>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={pickImage}>
+          <Image
+            source={
+              profileImage
+                ? { uri: profileImage }
+                : require("./assets/icons.jpg")
+            }
+            style={styles.avatar}
+          />
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.logoutButton} onPress={onLogout}>
-          <Text style={styles.logoutButtonText}>Logout</Text>
+        <View>
+          <Text style={styles.welcomeText}>Welcome Back </Text>
+
+          {/* FIXED: user.username instead of user (object) */}
+          <Text style={styles.userName}>{user.username}</Text>
+        </View>
+      </View>
+
+      <View style={styles.buttons}>
+        <TouchableOpacity style={styles.aboutBtn} onPress={onOpenAbout}>
+          <Text style={styles.aboutText}>ℹ️ About Me</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.chatBtn} onPress={onOpenChat}>
+          <Text style={styles.chatText}>💬 Open Chat</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.logoutBtn} onPress={onLogout}>
+          <Text style={styles.logoutText}>Logout</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -49,97 +83,77 @@ const HomeScreen = ({ user, onLogout, onOpenChat }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F9FAFB",
+    backgroundColor: "#F0F8FF",
+    padding: 20,
   },
-  content: {
-    flex: 1,
-    paddingHorizontal: 24,
-    justifyContent: "center",
-  },
+
   header: {
+    flexDirection: "row",
     alignItems: "center",
-    marginBottom: 36,
+    gap: 15,
+    marginTop: 20,
+    marginBottom: 30,
   },
+
+  avatar: {
+    width: 80,
+    height: 80,
+    borderRadius: 60,
+    borderWidth: 3,
+    borderColor: "#1B98E0",
+  },
+
   welcomeText: {
-    fontSize: 28,
-    fontWeight: "700",
-    color: "#1F2937",
-    marginBottom: 6,
-  },
-  usernameText: {
     fontSize: 20,
     fontWeight: "600",
-    color: "#3B82F6",
+    color: "#333",
   },
-  card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 30,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    elevation: 5,
+
+  userName: {
+    fontSize: 24,
+    fontWeight: "800",
+    color: "#006994",
   },
-  sectionTitle: {
+
+  buttons: {
+    gap: 15,
+    marginTop: 10,
+  },
+
+  aboutBtn: {
+    backgroundColor: "#6C63FF",
+    padding: 15,
+    borderRadius: 12,
+    alignItems: "center",
+  },
+  aboutText: {
+    color: "#fff",
     fontSize: 18,
     fontWeight: "700",
-    color: "#111827",
-    marginBottom: 12,
   },
-  infoRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    borderBottomWidth: 1,
-    borderBottomColor: "#E5E7EB",
-    paddingVertical: 10,
-  },
-  infoRowLast: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: 10,
-  },
-  label: {
-    fontSize: 15,
-    color: "#6B7280",
-    fontWeight: "500",
-  },
-  value: {
-    fontSize: 15,
-    color: "#111827",
-    fontWeight: "600",
-  },
-  chatButton: {
-    backgroundColor: "#3B82F6",
-    paddingVertical: 15,
+
+  chatBtn: {
+    backgroundColor: "#1B98E0",
+    padding: 15,
     borderRadius: 12,
     alignItems: "center",
-    marginBottom: 14,
-    shadowColor: "#3B82F6",
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 4,
   },
-  chatButtonText: {
-    color: "#FFFFFF",
-    fontSize: 17,
-    fontWeight: "600",
+  chatText: {
+    color: "#fff",
+    fontSize: 18,
+    fontWeight: "700",
   },
-  logoutButton: {
-    backgroundColor: "#EF4444",
-    paddingVertical: 15,
+
+  logoutBtn: {
+    backgroundColor: "#F05454",
+    padding: 15,
     borderRadius: 12,
     alignItems: "center",
-    shadowColor: "#EF4444",
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 4,
   },
-  logoutButtonText: {
-    color: "#FFFFFF",
-    fontSize: 17,
-    fontWeight: "600",
+  logoutText: {
+    color: "#fff",
+    fontSize: 18,
+    fontWeight: "700",
   },
 });
 
